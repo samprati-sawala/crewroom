@@ -117,7 +117,10 @@ class VoiceService {
       await _tts.setPitch(pitch.clamp(0.5, 2.0));
       await _tts.setSpeechRate(rate.clamp(0.25, 1.0));
       if (myToken != _speakToken) return;
-      await _tts.speak(text);
+      final estimatedMs = (text.length * 65).clamp(2500, 12000);
+      await _tts
+          .speak(text)
+          .timeout(Duration(milliseconds: estimatedMs), onTimeout: () => null);
     } catch (e) {
       debugPrint('Device TTS unavailable: $e');
     }

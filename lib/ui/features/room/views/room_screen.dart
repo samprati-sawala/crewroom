@@ -308,32 +308,62 @@ class _WideStage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Widget buildTile(CrewAgent agent) => AgentTile(
+          agent: agent,
+          activity: vm.activityFor(agent.id),
+          isSelected: agent.id == vm.activeAgentId,
+          onTap: () => vm.selectAgent(agent.id),
+          onLongPress: () => onAgentLongPress(agent),
+        );
+
+    final stage = vm.agents.length <= 4
+        ? Column(
+            children: [
+              Expanded(
+                child: Row(
+                  children: [
+                    if (vm.agents.isNotEmpty)
+                      Expanded(child: buildTile(vm.agents[0])),
+                    if (vm.agents.length > 1) ...[
+                      const SizedBox(width: 14),
+                      Expanded(child: buildTile(vm.agents[1])),
+                    ],
+                  ],
+                ),
+              ),
+              if (vm.agents.length > 2) ...[
+                const SizedBox(height: 14),
+                Expanded(
+                  child: Row(
+                    children: [
+                      Expanded(child: buildTile(vm.agents[2])),
+                      if (vm.agents.length > 3) ...[
+                        const SizedBox(width: 14),
+                        Expanded(child: buildTile(vm.agents[3])),
+                      ] else
+                        const Expanded(child: SizedBox.shrink()),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          )
+        : GridView.builder(
+            itemCount: vm.agents.length,
+            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: 380,
+              mainAxisSpacing: 14,
+              crossAxisSpacing: 14,
+              childAspectRatio: 1.25,
+            ),
+            itemBuilder: (context, index) => buildTile(vm.agents[index]),
+          );
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
       child: Row(
         children: [
-          Expanded(
-            flex: 6,
-            child: GridView.builder(
-              itemCount: vm.agents.length,
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: 420,
-                mainAxisSpacing: 14,
-                crossAxisSpacing: 14,
-                childAspectRatio: 1.15,
-              ),
-              itemBuilder: (context, index) {
-                final agent = vm.agents[index];
-                return AgentTile(
-                  agent: agent,
-                  activity: vm.activityFor(agent.id),
-                  isSelected: agent.id == vm.activeAgentId,
-                  onTap: () => vm.selectAgent(agent.id),
-                  onLongPress: () => onAgentLongPress(agent),
-                );
-              },
-            ),
-          ),
+          Expanded(flex: 6, child: stage),
           const SizedBox(width: 14),
           Expanded(
             flex: 4,
